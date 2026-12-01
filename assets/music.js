@@ -11,7 +11,27 @@ try {
   // Playback still works when session storage is unavailable.
 }
 
-audio.volume = 0.25;
+let musicVolume = 0.25;
+try {
+  const storedVolume = localStorage.getItem('rvz-music-volume');
+  if (storedVolume !== null && Number.isFinite(Number(storedVolume))) musicVolume = Math.max(0, Math.min(1, Number(storedVolume)));
+} catch {}
+audio.volume = musicVolume;
+const musicVolumeLabel = document.createElement('label');
+musicVolumeLabel.className = 'music-volume';
+musicVolumeLabel.textContent = '音量';
+const musicVolumeInput = document.createElement('input');
+musicVolumeInput.type = 'range';
+musicVolumeInput.min = '0';
+musicVolumeInput.max = '100';
+musicVolumeInput.value = String(Math.round(audio.volume * 100));
+musicVolumeInput.setAttribute('aria-label', '背景音樂音量');
+musicVolumeInput.addEventListener('input', () => {
+  audio.volume = Number(musicVolumeInput.value) / 100;
+  try { localStorage.setItem('rvz-music-volume', String(audio.volume)); } catch {}
+});
+musicVolumeLabel.append(musicVolumeInput);
+music.append(musicVolumeLabel);
 
 function saveMusic() {
   try {

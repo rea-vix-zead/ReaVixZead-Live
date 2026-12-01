@@ -41,3 +41,7 @@ body:has(.site-music:not([hidden])) {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+.site-music:not([hidden]){flex-wrap:wrap;max-width:350px}
+.music-volume{display:flex;align-items:center;gap:10px;width:100%;padding:0 5px;font-size:.75rem;color:var(--muted)}
+.music-volume input{flex:1;min-width:80px;min-height:32px;accent-color:#f5b5d3;cursor:pointer}

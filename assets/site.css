@@ -181,3 +181,31 @@ main > .section + .section { border-top: 1px solid var(--line); }
     cursor: url("raven-cursor-link.svg") 3 3, pointer;
   }
 }
+
+
+/* Sakura night: quiet, compositor-only ambient motion. */
+body{isolation:isolate;background:radial-gradient(ellipse at 15% 10%,#70375966,transparent 48%),radial-gradient(ellipse at 92% 45%,#5b396866,transparent 55%),linear-gradient(155deg,#2d1930,#211426 50%,#342036)}
+.sakura-sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.sakura-sky::before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse at 20% 25%,#f9b1d02b,transparent 45%),radial-gradient(ellipse at 80% 70%,#c6a0ee24,transparent 46%);animation:sakura-glow 26s ease-in-out infinite alternate}
+.sky-star{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff1fc;box-shadow:0 0 7px #ffc9e7;opacity:.42;animation:sakura-twinkle var(--duration) ease-in-out var(--delay) infinite alternate}
+.sky-star:nth-child(4n){border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);width:7px;height:7px;box-shadow:none;background:#ffd7ef}
+.sakura-petal{position:absolute;left:var(--x);top:-28px;width:var(--size);height:calc(var(--size)*.7);border-radius:80% 12% 65% 20%;background:linear-gradient(135deg,#ffebf5,#f3aacb 65%,#db83b2);opacity:0;animation:sakura-fall var(--duration) linear var(--delay) infinite;transform-origin:30% 55%}
+.sakura-petal::after{content:"";position:absolute;left:45%;top:8%;width:1px;height:65%;background:#fff4f777;transform:rotate(35deg)}
+.sky-motion-toggle{position:fixed;right:16px;bottom:16px;z-index:9;min-height:44px;padding:8px 14px;border:1px solid #b47b9d;border-radius:24px;background:#2d1b31ed;color:#ffe4f1;font-size:.8rem;box-shadow:0 3px 16px #160b2040}
+.sky-motion-toggle:hover{background:#4c2b48}
+.sky-paused .sakura-sky *,.sky-paused .sakura-sky::before,.sky-hidden .sakura-sky *,.sky-hidden .sakura-sky::before{animation-play-state:paused}
+.site-footer{background-color:#241727}
+@keyframes sakura-twinkle{from{opacity:.18;transform:scale(.8)}to{opacity:.8;transform:scale(1.15)}}
+@keyframes sakura-glow{from{transform:translate3d(-2%,0,0);opacity:.65}to{transform:translate3d(3%,3%,0);opacity:1}}
+@keyframes sakura-fall{0%{transform:translate3d(-25px,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.5}50%{transform:translate3d(32px,52vh,0) rotate(145deg)}90%{opacity:.4}100%{transform:translate3d(-12px,108vh,0) rotate(300deg);opacity:0}}
+@media(max-width:600px){.sky-star:nth-child(n+19),.sakura-petal:nth-of-type(n+7){display:none}.sky-motion-toggle{right:10px;bottom:10px;font-size:.75rem}.sakura-sky::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.sakura-sky *,.sakura-sky::before{animation:none!important}.sakura-petal{display:none}.sky-motion-toggle{display:none}}
+
+.ambient-panel{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;display:grid;gap:6px;padding:10px;border:1px solid #9d6e92;border-radius:16px;background:#291b30f2;box-shadow:0 4px 20px #160b2040;width:210px}
+.ambient-panel .sky-motion-toggle{position:static;box-shadow:none;font-size:.75rem;width:100%;padding:6px 10px;min-height:44px}
+.ambient-sound-toggle{min-height:44px;border:1px solid #9d6e92;border-radius:20px;background:#42283f;color:#ffe4f1;font:inherit;font-size:.75rem;padding:6px 10px}
+.ambient-volume{display:flex;align-items:center;gap:10px;color:#e9cada;font-size:.75rem;padding:0 4px}
+.ambient-volume input{width:132px;min-height:32px;accent-color:#f5b5d3;cursor:pointer}
+body:has(.ambient-panel){padding-bottom:180px}
+@media(max-width:600px){.ambient-panel{position:relative;left:auto;bottom:auto;margin:16px 20px 24px auto;max-width:calc(100% - 40px);width:230px}.ambient-panel .sky-motion-toggle{display:block;margin:0}body:has(.ambient-panel){padding-bottom:env(safe-area-inset-bottom)}}
+@media(prefers-reduced-motion:reduce){.ambient-panel .sky-motion-toggle{display:none}}
