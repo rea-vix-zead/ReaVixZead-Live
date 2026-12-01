@@ -272,3 +272,34 @@ body:has(.ambient-panel){padding-bottom:180px}
 .ambient-panel.panel-is-collapsed{width:auto;max-width:calc(100% - 32px);padding:5px}
 .site-music.panel-is-collapsed:not([hidden]){padding:5px}
 @media(max-width:600px){.ambient-panel.panel-is-collapsed{max-width:calc(100% - 40px)}}
+
+/* Soft character halo and readable translucent surfaces. */
+.portrait-stage::before{
+  inset:7% -3% 0;
+  background:radial-gradient(ellipse at 50% 40%,#f7c9e840,transparent 57%),radial-gradient(ellipse at 48% 60%,#baa2e633,transparent 66%);
+  filter:blur(10px);
+  animation:portrait-halo 13s ease-in-out infinite alternate;
+}
+@keyframes portrait-halo{from{opacity:.65;transform:scale(.98)}to{opacity:.95;transform:scale(1.03)}}
+.experience,.rules-grid article,.community-card,.support-card,.support-page .support-card,.community-feature,.contact-box,.schedule-shell{
+  background:linear-gradient(145deg,rgba(53,31,56,.86),rgba(33,19,39,.79));
+  border-color:rgba(235,185,216,.3);
+  box-shadow:inset 0 1px 0 #ffe4f10a,0 14px 42px #140b2326;
+}
+.stage-caption{background:rgba(42,23,43,.88);border-color:#e9b8d544}
+.about-picture{background:radial-gradient(ellipse at 50% 40%,#eab3df38,#231529de 74%);box-shadow:0 0 36px #e6b4de12}
+.sky-meteor{
+  position:absolute;left:52%;top:12%;width:100px;height:1.5px;opacity:0;
+  background:linear-gradient(90deg,transparent,#f2d8fa55 60%,#fff1fc);
+  border-radius:50%;transform:rotate(28deg);transform-origin:right center;
+  animation:meteor-pass 47s linear 8s infinite;
+}
+@keyframes meteor-pass{
+  0%{transform:translate3d(-60px,-32px,0) rotate(28deg);opacity:0}
+  .4%{opacity:.7}
+  2.8%{transform:translate3d(310px,165px,0) rotate(28deg);opacity:0}
+  100%{transform:translate3d(310px,165px,0) rotate(28deg);opacity:0}
+}
+.sky-paused .portrait-stage::before,.sky-hidden .portrait-stage::before{animation-play-state:paused}
+@media(max-width:600px){.sky-meteor{left:16%;top:14%;width:64px;animation-duration:59s}.portrait-stage::before{filter:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.sky-meteor{display:none}.portrait-stage::before{animation:none}}

@@ -53,7 +53,9 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     petal.style.cssText = `--x:${(i * 37 + 3) % 100}%;--size:${9 + i % 6}px;--duration:${18 + i % 9}s;--delay:-${i * 3.7}s`;
     petals.append(petal);
   }
-  sky.append(stars, petals);
+  const meteor = document.createElement('span');
+  meteor.className = 'sky-meteor';
+  sky.append(stars, petals, meteor);
   document.body.prepend(sky);
   const button = document.createElement('button');
   button.type = 'button';
