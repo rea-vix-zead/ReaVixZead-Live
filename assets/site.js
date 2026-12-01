@@ -124,16 +124,16 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
       source.start(0, Math.random() * 8);
     }
     // A soft rain bed, with a darker wind layer underneath.
-    noiseLayer(650, 4800, .65, -.15);
+    noiseLayer(320, 1900, .40, -.15);
     noiseLayer(90, 700, .28, .15);
     // Tiny, scattered water droplets. Envelopes avoid hard clicks.
     const drops = context.createBuffer(2, context.sampleRate * 24, context.sampleRate);
     for (let channel = 0; channel < 2; channel++) {
       const data = drops.getChannelData(channel);
-      for (let t = .1; t < 24; t += .04 + Math.random() * .12) {
-        const length = Math.floor(context.sampleRate * (.015 + Math.random() * .04));
+      for (let t = .1; t < 24; t += .35 + Math.random() * .8) {
+        const length = Math.floor(context.sampleRate * (.07 + Math.random() * .1));
         const offset = Math.floor(t * context.sampleRate);
-        const level = .05 + Math.random() * .07;
+        const level = .025 + Math.random() * .035;
         for (let j = 0; j < length; j++) {
           const envelope = Math.sin(Math.PI * j / length) * Math.exp(-4 * j / length);
           data[(offset + j) % data.length] += (Math.random() * 2 - 1) * envelope * level;
@@ -141,7 +141,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
       }
     }
     const droplets = context.createBufferSource(); droplets.buffer = drops; droplets.loop = true;
-    const dropFilter = context.createBiquadFilter(); dropFilter.type = 'lowpass'; dropFilter.frequency.value = 4000;
+    const dropFilter = context.createBiquadFilter(); dropFilter.type = 'lowpass'; dropFilter.frequency.value = 1400;
     droplets.connect(dropFilter).connect(gain); droplets.start();
     // Quiet sustained overtones and slow modulation give the sky a sense of depth.
     const space = context.createGain(); space.gain.value = .65;
