@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 BASE = "https://rea-vix-zead.github.io/ReaVixZead-Live/"
-PAGES = ("index.html", "about.html", "community.html", "social.html", "schedule.html", "watch.html", "support.html")
+PAGES = ("index.html", "about.html", "community.html", "social.html", "schedule.html", "watch.html", "support.html", "play.html")
 
 def build():
     # Read and validate every source before writing any output.

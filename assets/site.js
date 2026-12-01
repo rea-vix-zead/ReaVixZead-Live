@@ -96,6 +96,25 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   panel.append(sound, label);
   document.body.append(panel);
   let context, gain, enabled = true;
+  const layerGains = {};
+  const mix = { rain: 100, wind: 100, space: 100 };
+  try {
+    const savedMix = JSON.parse(localStorage.getItem('rvz-ambient-mix'));
+    for (const key of Object.keys(mix)) {
+      if (Number.isFinite(savedMix?.[key])) mix[key] = Math.max(0, Math.min(100, savedMix[key]));
+    }
+  } catch {}
+  function applyMix(next = {}) {
+    for (const key of Object.keys(mix)) {
+      if (Number.isFinite(next[key])) mix[key] = Math.max(0, Math.min(100, next[key]));
+    }
+    const levels = { rain: .26 * mix.rain / 100, wind: .16 * mix.wind / 100, drops: mix.rain / 100, space: .65 * mix.space / 100 };
+    if (context) for (const [key, level] of Object.entries(levels)) {
+      if (layerGains[key]) layerGains[key].gain.setTargetAtTime(level, context.currentTime, .25);
+    }
+    try { localStorage.setItem('rvz-ambient-mix', JSON.stringify(mix)); } catch {}
+    document.dispatchEvent(new CustomEvent('rvz:ambience-mix'));
+  }
   let videoPauseTimer;
   const videoActive = () => document.documentElement.dataset.videoPlaying === 'true';
   try { enabled = localStorage.getItem('rvz-ambient-enabled') !== 'false'; volume.value = localStorage.getItem('rvz-ambient-volume') || '30'; } catch {}
@@ -103,6 +122,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     const playing = enabled && context?.state === 'running';
     sound.textContent = !enabled ? '星河微雨環境音：關閉' : videoActive() ? '環境音：影片播放中暫停' : playing ? '星河微雨環境音：開啟' : '星河微雨環境音：待啟動';
     sound.setAttribute('aria-pressed', String(playing && !videoActive()));
+    document.dispatchEvent(new CustomEvent('rvz:ambience-state'));
   }
   function makeAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -126,10 +146,11 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
       const position = context.createStereoPanner(); position.pan.value = pan;
       source.connect(high).connect(low).connect(layer).connect(position).connect(gain);
       source.start(0, Math.random() * 8);
+      return layer;
     }
     // A soft rain bed, with a darker wind layer underneath.
-    noiseLayer(320, 1500, .26, -.15);
-    noiseLayer(90, 700, .16, .15);
+    layerGains.rain = noiseLayer(320, 1500, .26, -.15);
+    layerGains.wind = noiseLayer(90, 700, .16, .15);
     // Tiny, scattered water droplets. Envelopes avoid hard clicks.
     const drops = context.createBuffer(2, context.sampleRate * 24, context.sampleRate);
     for (let channel = 0; channel < 2; channel++) {
@@ -146,9 +167,10 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     }
     const droplets = context.createBufferSource(); droplets.buffer = drops; droplets.loop = true;
     const dropFilter = context.createBiquadFilter(); dropFilter.type = 'lowpass'; dropFilter.frequency.value = 1400;
-    droplets.connect(dropFilter).connect(gain); droplets.start();
+    layerGains.drops = context.createGain();
+    droplets.connect(dropFilter).connect(layerGains.drops).connect(gain); droplets.start();
     // Quiet sustained overtones and slow modulation give the sky a sense of depth.
-    const space = context.createGain(); space.gain.value = .65;
+    const space = context.createGain(); space.gain.value = .65; layerGains.space = space;
     const echo = context.createDelay(3); echo.delayTime.value = .83;
     const feedback = context.createGain(); feedback.gain.value = .28;
     const echoFilter = context.createBiquadFilter(); echoFilter.type = 'lowpass'; echoFilter.frequency.value = 1800;
@@ -181,6 +203,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     }
     const starlight = context.createBufferSource(); starlight.buffer = stars; starlight.loop = true;
     starlight.connect(space); starlight.start();
+    applyMix();
     context.addEventListener('statechange', updateLabel);
     return true;
   }
@@ -230,6 +253,21 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     if (document.hidden) context?.suspend().catch(() => {});
     else if (enabled && context) start();
   });
+  window.rvzAmbience = {
+    getMix: () => ({ ...mix }),
+    setMix: applyMix,
+    getState: () => ({ enabled, playing: enabled && context?.state === 'running' && !videoActive(), videoPaused: videoActive() }),
+    play: () => {
+      enabled = true;
+      try { localStorage.setItem('rvz-ambient-enabled', 'true'); } catch {}
+      start(); updateLabel();
+    },
+    stop: () => {
+      enabled = false;
+      try { localStorage.setItem('rvz-ambient-enabled', 'false'); } catch {}
+      context?.suspend().catch(() => {}); updateLabel();
+    },
+  };
   updateLabel();
   start();
 })();

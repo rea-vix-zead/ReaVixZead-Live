@@ -8,13 +8,14 @@
 - `support.html`：第三方支持方式與合作聯絡。
 - `social.html`：Facebook 公開動態與標示日期的 X、Instagram、Threads 固定貼文。
 - `schedule.html`：Google 日曆；手機顯示行程列表，電腦顯示月曆。
+- `play.html`：六項互動工具；小語、遊戲清單、最高分與調音設定只保存在訪客瀏覽器。
 - `watch.html`：Twitch 直播、YouTube 精華播放清單及 Shorts 入口。
 
 公開網站：https://rea-vix-zead.github.io/ReaVixZead-Live/
 
 ## 更新內容
 
-編輯 `templates/` 內對應的 HTML，執行 `python build.py`，將模板與產生的七個根目錄 HTML 一起提交。請勿只改根目錄的產生檔，以免下次建置覆蓋。
+編輯 `templates/` 內對應的 HTML，執行 `python build.py`，將模板與產生的八個根目錄 HTML 一起提交。請勿只改根目錄的產生檔，以免下次建置覆蓋。
 首頁與播放器共用 `assets/highlights.js` 的精華播放清單 ID；新片加入該 YouTube 清單後，兩頁會跟著清單更新，排序也以清單為準，不需再設定單支影片 ID。這不會自動上傳影片或把新片加入清單。觀看入口位於首頁與播放器模板。背景音樂僅由訪客點擊播放，每次換頁保持靜音。
 樣式位於 `assets/site.css`，選單與複製信箱功能位於 `assets/site.js`。
 
@@ -34,3 +35,10 @@ GitHub Pages 使用 `main` 分支的根目錄。`.nojekyll` 保留靜態原始�
 ## 社群預覽更新方式
 
 Facebook 使用官方 Page Plugin timeline，內容更新、顯示順序與延遲由 Facebook 控制。X、Instagram、Threads 為固定貼文，需在 `templates/social.html` 同步修改連結與貼文日期後重新建置；不會自動換成最新貼文。Meta 預覽延後到接近可視範圍時載入。
+
+## 互動小宇宙
+- 程式和樣式：`assets/play.js`、`assets/play.css`；模板：`templates/play.html`。
+- 渡鴉小夥伴使用本站既有四張表情圖。星河小語以 Asia/Taipei 日曆日更新，同一瀏覽器同一天保持一致。
+- 轉盤清單由訪客編輯，僅作遊戲靈感；不代表實況主直播安排。接櫻花每局 20 秒，離開分頁便結束該局。
+- 調音台透過 `window.rvzAmbience` 控制現有環境音引擎，不建立第二套聲音；訪客的關閉設定、總音量和影片播放暫停規則繼續生效。
+- 分享卡以瀏覽器 Canvas 搭配本站頭像產生 PNG；不會自動發文。這些工具無後端，也不會將訪客文字、分數或偏好送到雲端。

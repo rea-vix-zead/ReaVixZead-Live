@@ -1,0 +1,57 @@
+/* Interactive universe: shared colors with quiet, self-contained tools. */
+.toy-jump-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.toy-jump-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #d8a9ce55;border-radius:24px;background:#342239bf;color:var(--pink);font-size:.9rem}
+.toy-jump-links a:hover{background:#51314dcc;border-color:var(--pink)}
+.universe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.universe-card{min-width:0;padding:30px;border:1px solid #e7b2d348;border-radius:22px;background:linear-gradient(145deg,#38223be8,#231529e0);box-shadow:inset 0 1px 0 #ffe4f10a,0 16px 44px #150b2229;scroll-margin-top:120px}
+.universe-card h2{font-size:1.65rem;margin-bottom:14px}
+.universe-card>.eyebrow{font-size:.7rem;margin-bottom:10px}
+.universe-card>p:not(.eyebrow){color:var(--muted);font-size:1rem}
+.toy-result{min-height:3.6em;color:#fff0f8!important;font-size:1rem!important;margin:18px 0}
+.toy-note{font-size:.875rem!important;line-height:1.7;color:var(--muted)}
+.toy-actions,.sound-presets{display:flex;flex-wrap:wrap;gap:10px}
+.toy-actions .button,.sound-presets .button{font-size:.875rem;padding:10px 14px;gap:8px;min-height:44px}
+[hidden]{display:none!important}
+.raven-buddy{display:grid;justify-items:center;gap:14px;width:100%;border:0;background:radial-gradient(ellipse,#df9edb20,transparent 65%);color:var(--pink);padding:10px 0;font:inherit}
+.raven-buddy img{width:210px;height:210px;object-fit:contain;transition:transform .2s}
+.raven-buddy:hover img{transform:translateY(-5px) rotate(-3deg)}
+.raven-buddy span{border-bottom:1px dashed #dca8d080;font-size:.9rem}
+.buddy-bubble{padding:16px 20px;border:1px solid #b080a050;border-radius:18px;background:#eeb8d610;text-align:center}
+.fortune-orbit{width:160px;height:160px;border:1px solid #d3a9d750;border-radius:50%;display:grid;place-items:center;margin:28px auto;color:#fbd2ee;font-size:72px;background:radial-gradient(circle,#efb1da24,transparent 68%);box-shadow:0 0 36px #cda8ec0d}
+.fortune-copy{text-align:center;font-size:1.12rem!important;line-height:1.9}
+.fortune-reveal{animation:fortune-reveal .65s ease-out}
+@keyframes fortune-reveal{from{opacity:.15;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wheel-stage{position:relative;width:min(100%,250px);margin:28px auto 22px;padding-top:9px}
+.wheel-pointer{position:absolute;z-index:2;top:-14px;left:calc(50% - 12px);font-size:24px;color:#ffe0ed;text-shadow:0 2px 9px #160b2e}
+.game-wheel{width:100%;aspect-ratio:1;border-radius:50%;border:6px solid #eed1eb66;display:grid;place-items:center;box-shadow:0 0 0 7px #b48cbe22,0 8px 32px #110a2933;transition:transform 2.6s cubic-bezier(.17,.72,.16,1)}
+.game-wheel>.wheel-hub{width:74px;height:74px;display:grid;place-items:center;border-radius:50%;background:#2b1b35;color:#ffe4f1;font-size:.8rem;letter-spacing:.14em;box-shadow:0 0 0 5px #f4c9df55}
+.wheel-options-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.wheel-options-list li{font-size:.875rem;border:1px solid #d5a7cc55;border-radius:20px;padding:5px 10px}
+.toy-details{margin:20px 0}
+.toy-details summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:var(--pink)}
+.toy-details label,.toy-field{display:block;font-size:.9rem;color:var(--muted);margin:14px 0}
+.toy-details textarea,.toy-field input{display:block;width:100%;margin-top:10px;min-height:44px;padding:12px;background:#24182e;color:#fff0f8;border:1px solid #a9789e;border-radius:10px;font:inherit}
+.toy-details textarea{resize:vertical}
+.game-scoreboard{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin:22px 0 14px}
+.game-scoreboard strong{font-size:1.25rem;color:var(--pink)}
+.sakura-arena{position:relative;height:290px;overflow:hidden;border:1px solid #c399bc66;border-radius:16px;background:radial-gradient(ellipse at 50% 15%,#bd8dc82b,transparent 60%),#20182bc9}
+.arena-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#cdb5ce;pointer-events:none}
+.catch-petal{position:absolute;top:10px;left:var(--left);width:46px;height:46px;padding:5px;border:0;border-radius:50%;background:transparent;touch-action:manipulation;animation:catch-fall 3.5s linear forwards}
+.catch-petal::before{content:"";display:block;width:27px;height:22px;margin:auto;border-radius:80% 10% 75% 15%;background:linear-gradient(135deg,#fff0f8,#efaaca 70%,#d28ab4);box-shadow:0 0 12px #f4c9e126;transform:rotate(-20deg)}
+.catch-petal:hover,.catch-petal:focus-visible{background:#f5cbdf20}
+@keyframes catch-fall{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(215px) rotate(130deg)}}
+.mixer-sliders{display:grid;gap:18px;margin:24px 0}
+.mixer-sliders label{display:grid;grid-template-columns:1fr auto;gap:8px;color:#f7dfed;font-size:1rem}
+.mixer-sliders input{grid-column:1/-1;width:100%;min-height:32px;accent-color:#efb7d9}
+.mixer-sliders output{font-size:.875rem;color:var(--muted)}
+.sound-presets button[aria-pressed="true"]{border-color:var(--pink);background:#a7679740}
+#share-canvas{display:block;width:100%;height:auto;aspect-ratio:1200/630;border:1px solid #d1a4c555;border-radius:12px;background:#24182e;margin:22px 0}
+.universe-invitation{padding:32px;border:1px solid #e4b4d54d;border-radius:20px;background:linear-gradient(120deg,#54324bbb,#30203dbb);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.universe-invitation h2{font-size:1.6rem;margin-bottom:10px}
+.universe-invitation p{color:var(--muted);margin-bottom:0}
+@media(min-width:801px){.nav{gap:5px}.nav>a{font-size:.75rem;padding:8px 6px}}
+@media(max-width:800px){.universe-grid{gap:18px}.universe-card{padding:24px}.sound-presets .button{flex:1 1 100%}}
+@media(max-width:600px){.universe-grid{grid-template-columns:1fr}.universe-card{padding:24px 20px;scroll-margin-top:100px}.toy-jump-links{gap:8px}.toy-jump-links a{font-size:.8rem;padding:8px 12px}.universe-invitation{padding:26px 22px;flex-direction:column;align-items:flex-start}.universe-invitation .button{width:100%}}
+@media(prefers-reduced-motion:reduce){.raven-buddy img,.game-wheel{transition:none}.raven-buddy:hover img{transform:none}.fortune-reveal{animation:none}.catch-petal{animation:none;top:var(--still-top,80px)}}
+
+.game-wheel{position:relative}.wheel-label{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;display:grid;place-items:center;border-radius:50%;background:#24162d55;color:#fff0f8;font-size:14px;font-weight:700}
