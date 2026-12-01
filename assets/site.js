@@ -96,11 +96,13 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   panel.append(sound, label);
   document.body.append(panel);
   let context, gain, enabled = true;
+  let videoPauseTimer;
+  const videoActive = () => document.documentElement.dataset.videoPlaying === 'true';
   try { enabled = localStorage.getItem('rvz-ambient-enabled') !== 'false'; volume.value = localStorage.getItem('rvz-ambient-volume') || '30'; } catch {}
   function updateLabel() {
     const playing = enabled && context?.state === 'running';
-    sound.textContent = playing ? '星河微雨環境音：開啟' : enabled ? '星河微雨環境音：待啟動' : '星河微雨環境音：關閉';
-    sound.setAttribute('aria-pressed', String(playing));
+    sound.textContent = !enabled ? '星河微雨環境音：關閉' : videoActive() ? '環境音：影片播放中暫停' : playing ? '星河微雨環境音：開啟' : '星河微雨環境音：待啟動';
+    sound.setAttribute('aria-pressed', String(playing && !videoActive()));
   }
   function makeAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -183,24 +185,39 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     return true;
   }
   async function start() {
-    if (!enabled || document.hidden) return;
+    if (!enabled || document.hidden || videoActive()) return;
     try {
       if (!context && !makeAudio()) return;
       await context.resume();
-      if (!enabled) { await context.suspend(); return; }
+      if (!enabled || document.hidden || videoActive()) { await context.suspend(); updateLabel(); return; }
       gain.gain.setTargetAtTime(Number(volume.value) / 100 * .18, context.currentTime, .8);
       updateLabel();
     } catch { updateLabel(); }
   }
   sound.addEventListener('click', () => {
-    enabled = !(enabled && context?.state === 'running');
+    enabled = videoActive() ? !enabled : !(enabled && context?.state === 'running');
     try { localStorage.setItem('rvz-ambient-enabled', String(enabled)); } catch {}
-    if (enabled) start();
+    if (enabled) { start(); updateLabel(); }
     else { context?.suspend().catch(() => {}); updateLabel(); }
   });
   volume.addEventListener('input', () => {
-    if (gain) gain.gain.setTargetAtTime(Number(volume.value) / 100 * .18, context.currentTime, .15);
+    if (gain && !videoActive()) gain.gain.setTargetAtTime(Number(volume.value) / 100 * .18, context.currentTime, .15);
     try { localStorage.setItem('rvz-ambient-volume', volume.value); } catch {}
+  });
+  document.addEventListener('rvz:media-state', () => {
+    clearTimeout(videoPauseTimer);
+    if (videoActive()) {
+      if (context?.state === 'running') {
+        gain.gain.cancelScheduledValues(context.currentTime);
+        gain.gain.setTargetAtTime(0, context.currentTime, .04);
+        videoPauseTimer = setTimeout(() => {
+          if (videoActive()) context.suspend().catch(() => {});
+        }, 180);
+      }
+    } else if (enabled && context) {
+      start();
+    }
+    updateLabel();
   });
   const activate = event => {
     if (event.target.closest('.ambient-panel')) return;
