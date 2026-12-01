@@ -1,6 +1,6 @@
-# Rea_Vix_Zead｜雷貝斯杰德
+# 雷貝斯杰德官網 | Rea_Vix_Zead
 
-深紫霓虹風的直播個人網站。純 HTML、CSS、JavaScript，適用 GitHub Pages，無需安裝套件。
+雷貝斯杰德的直播與社群官方網站。純 HTML、CSS、JavaScript，適用 GitHub Pages，無需安裝套件。
 
 - `index.html`：直播首頁。
 - `about.html`：個人介紹與互動小約定。
