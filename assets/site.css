@@ -255,3 +255,15 @@ body:has(.ambient-panel){padding-bottom:180px}
 }
 @media(max-width:600px){.sakura-petal:nth-of-type(n+5){display:none}.sakura-sky::before{animation-duration:45s}}
 @media(prefers-reduced-motion:reduce){.sakura-sky::before{animation:none}}
+
+/* Collapsible music and atmosphere panels. */
+.panel-collapse-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;width:100%;padding:8px 12px;border:1px solid #a87599;border-radius:12px;background:#34213a;color:#ffe4f1;font:inherit;font-size:.8rem}
+.panel-collapse-toggle::after{content:"";width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(225deg);margin-top:5px}
+.panel-collapse-toggle[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-5px}
+.panel-details{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding-top:6px}
+.panel-details[hidden]{display:none}
+.ambient-panel .panel-details{display:grid;gap:6px}
+.ambient-panel .panel-details[hidden]{display:none}
+.ambient-panel.panel-is-collapsed{width:auto;max-width:calc(100% - 32px);padding:5px}
+.site-music.panel-is-collapsed:not([hidden]){padding:5px}
+@media(max-width:600px){.ambient-panel.panel-is-collapsed{max-width:calc(100% - 40px)}}

@@ -214,3 +214,33 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   updateLabel();
   start();
 })();
+
+/* Compact, keyboard-accessible controls; expand only when needed. */
+document.addEventListener('DOMContentLoaded', () => {
+  for (const [selector, title, key, id] of [
+    ['.site-music', '背景音樂', 'rvz-music-collapsed', 'music-panel-details'],
+    ['.ambient-panel', '星空與環境音', 'rvz-ambient-collapsed', 'ambient-panel-details'],
+  ]) {
+    const panel = document.querySelector(selector);
+    if (!panel || panel.querySelector('.panel-collapse-toggle')) continue;
+    const details = document.createElement('div');
+    details.className = 'panel-details'; details.id = id;
+    while (panel.firstChild) details.append(panel.firstChild);
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'panel-collapse-toggle';
+    toggle.setAttribute('aria-controls', id);
+    let collapsed = true;
+    try { collapsed = localStorage.getItem(key) !== 'false'; } catch {}
+    function render() {
+      details.hidden = collapsed;
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.textContent = (collapsed ? '展開' : '收合') + title;
+      panel.classList.toggle('panel-is-collapsed', collapsed);
+    }
+    toggle.addEventListener('click', () => {
+      collapsed = !collapsed; render();
+      try { localStorage.setItem(key, String(collapsed)); } catch {}
+    });
+    panel.append(toggle, details); render();
+  }
+});
