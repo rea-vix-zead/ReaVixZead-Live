@@ -71,7 +71,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   syncVisibility();
 })();
 
-/* Independent, locally synthesized wind-like white noise. */
+/* Layered, locally synthesized fine rain and spacious celestial ambience. */
 (() => {
   const panel = document.createElement('div');
   panel.className = 'ambient-panel';
@@ -82,37 +82,101 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   const sound = document.createElement('button');
   sound.type = 'button';
   sound.className = 'ambient-sound-toggle';
-  sound.textContent = '風聲白噪音：待啟動';
+  sound.textContent = '細雨星河環境音：待啟動';
   sound.setAttribute('aria-pressed', 'false');
   const label = document.createElement('label');
   label.className = 'ambient-volume';
   label.textContent = '音量';
   const volume = document.createElement('input');
-  volume.type = 'range'; volume.min = '0'; volume.max = '100'; volume.value = '15';
-  volume.setAttribute('aria-label', '風聲白噪音音量');
+  volume.type = 'range'; volume.min = '0'; volume.max = '100'; volume.value = '30';
+  volume.setAttribute('aria-label', '細雨星河環境音音量');
   label.append(volume);
   panel.append(sound, label);
   document.body.append(panel);
-  let context, gain, source, enabled = true;
-  try { enabled = localStorage.getItem('rvz-ambient-enabled') !== 'false'; volume.value = localStorage.getItem('rvz-ambient-volume') || '15'; } catch {}
+  let context, gain, enabled = true;
+  try { enabled = localStorage.getItem('rvz-ambient-enabled') !== 'false'; volume.value = localStorage.getItem('rvz-ambient-volume') || '30'; } catch {}
   function updateLabel() {
     const playing = enabled && context?.state === 'running';
-    sound.textContent = playing ? '風聲白噪音：開啟' : enabled ? '風聲白噪音：待啟動' : '風聲白噪音：關閉';
+    sound.textContent = playing ? '細雨星河環境音：開啟' : enabled ? '細雨星河環境音：待啟動' : '細雨星河環境音：關閉';
     sound.setAttribute('aria-pressed', String(playing));
   }
   function makeAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) { sound.textContent = '此瀏覽器不支援環境音'; sound.disabled = true; volume.disabled = true; return false; }
     context = new Audio();
-    const buffer = context.createBuffer(1, context.sampleRate * 8, context.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-    source = context.createBufferSource(); source.buffer = buffer; source.loop = true;
-    const low = context.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 950; low.Q.value = .45;
-    const high = context.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 100; high.Q.value = .45;
     gain = context.createGain(); gain.gain.value = 0;
-    source.connect(high).connect(low).connect(gain).connect(context.destination);
-    source.start();
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -15; limiter.knee.value = 18; limiter.ratio.value = 3;
+    gain.connect(limiter).connect(context.destination);
+    const noise = context.createBuffer(2, context.sampleRate * 16, context.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const samples = noise.getChannelData(channel);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    function noiseLayer(highHz, lowHz, level, pan) {
+      const source = context.createBufferSource();
+      source.buffer = noise; source.loop = true;
+      const high = context.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = highHz; high.Q.value = .45;
+      const low = context.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = lowHz; low.Q.value = .45;
+      const layer = context.createGain(); layer.gain.value = level;
+      const position = context.createStereoPanner(); position.pan.value = pan;
+      source.connect(high).connect(low).connect(layer).connect(position).connect(gain);
+      source.start(0, Math.random() * 8);
+    }
+    // A soft rain bed, with a darker wind layer underneath.
+    noiseLayer(650, 4800, .65, -.15);
+    noiseLayer(90, 700, .28, .15);
+    // Tiny, scattered water droplets. Envelopes avoid hard clicks.
+    const drops = context.createBuffer(2, context.sampleRate * 24, context.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = drops.getChannelData(channel);
+      for (let t = .1; t < 24; t += .04 + Math.random() * .12) {
+        const length = Math.floor(context.sampleRate * (.015 + Math.random() * .04));
+        const offset = Math.floor(t * context.sampleRate);
+        const level = .05 + Math.random() * .07;
+        for (let j = 0; j < length; j++) {
+          const envelope = Math.sin(Math.PI * j / length) * Math.exp(-4 * j / length);
+          data[(offset + j) % data.length] += (Math.random() * 2 - 1) * envelope * level;
+        }
+      }
+    }
+    const droplets = context.createBufferSource(); droplets.buffer = drops; droplets.loop = true;
+    const dropFilter = context.createBiquadFilter(); dropFilter.type = 'lowpass'; dropFilter.frequency.value = 4000;
+    droplets.connect(dropFilter).connect(gain); droplets.start();
+    // Quiet sustained overtones and slow modulation give the sky a sense of depth.
+    const space = context.createGain(); space.gain.value = .65;
+    const echo = context.createDelay(3); echo.delayTime.value = .83;
+    const feedback = context.createGain(); feedback.gain.value = .28;
+    const echoFilter = context.createBiquadFilter(); echoFilter.type = 'lowpass'; echoFilter.frequency.value = 1800;
+    space.connect(gain); space.connect(echo); echo.connect(echoFilter); echoFilter.connect(feedback); feedback.connect(echo); echoFilter.connect(gain);
+    [130.81, 196, 261.63, 392].forEach((frequency, index) => {
+      const tone = context.createOscillator(); tone.type = 'sine'; tone.frequency.value = frequency;
+      const level = context.createGain(); level.gain.value = .018;
+      const pan = context.createStereoPanner(); pan.pan.value = (index - 1.5) / 2;
+      const drift = context.createOscillator(); drift.frequency.value = .035 + index * .009;
+      const depth = context.createGain(); depth.gain.value = .007;
+      drift.connect(depth).connect(level.gain);
+      tone.connect(level).connect(pan).connect(space);
+      tone.start(); drift.start();
+    });
+    // Sparse, gently decaying star tones, rather than a foreground melody.
+    const stars = context.createBuffer(2, context.sampleRate * 40, context.sampleRate);
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    for (let n = 0; n < 10; n++) {
+      const frequency = notes[n % notes.length];
+      const offset = Math.floor((n * 3.9 + .3) * context.sampleRate);
+      for (let channel = 0; channel < 2; channel++) {
+        const data = stars.getChannelData(channel);
+        const panLevel = channel === n % 2 ? 1 : .4;
+        for (let j = 0; j < context.sampleRate * 2.5; j++) {
+          const t = j / context.sampleRate;
+          const envelope = Math.min(1, t / .18) * Math.exp(-2.4 * t);
+          data[(offset + j) % data.length] += Math.sin(2 * Math.PI * frequency * t) * envelope * .035 * panLevel;
+        }
+      }
+    }
+    const starlight = context.createBufferSource(); starlight.buffer = stars; starlight.loop = true;
+    starlight.connect(space); starlight.start();
     context.addEventListener('statechange', updateLabel);
     return true;
   }
@@ -122,7 +186,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
       if (!context && !makeAudio()) return;
       await context.resume();
       if (!enabled) { await context.suspend(); return; }
-      gain.gain.setTargetAtTime(Number(volume.value) / 100 * .08, context.currentTime, .3);
+      gain.gain.setTargetAtTime(Number(volume.value) / 100 * .18, context.currentTime, .8);
       updateLabel();
     } catch { updateLabel(); }
   }
@@ -133,7 +197,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     else { context?.suspend().catch(() => {}); updateLabel(); }
   });
   volume.addEventListener('input', () => {
-    if (gain) gain.gain.setTargetAtTime(Number(volume.value) / 100 * .08, context.currentTime, .15);
+    if (gain) gain.gain.setTargetAtTime(Number(volume.value) / 100 * .18, context.currentTime, .15);
     try { localStorage.setItem('rvz-ambient-volume', volume.value); } catch {}
   });
   const activate = event => {
