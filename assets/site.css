@@ -197,7 +197,7 @@ body{isolation:isolate;background:radial-gradient(ellipse at 15% 10%,#70375966,t
 .site-footer{background-color:#241727}
 @keyframes sakura-twinkle{from{opacity:.18;transform:scale(.8)}to{opacity:.8;transform:scale(1.15)}}
 @keyframes sakura-glow{from{transform:translate3d(-2%,0,0);opacity:.65}to{transform:translate3d(3%,3%,0);opacity:1}}
-@keyframes sakura-fall{0%{transform:translate3d(-25px,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.5}50%{transform:translate3d(32px,52vh,0) rotate(145deg)}90%{opacity:.4}100%{transform:translate3d(-12px,108vh,0) rotate(300deg);opacity:0}}
+@keyframes sakura-fall{0%{transform:translate3d(-25px,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.28}50%{transform:translate3d(32px,52vh,0) rotate(145deg)}90%{opacity:.22}100%{transform:translate3d(-12px,108vh,0) rotate(300deg);opacity:0}}
 @media(max-width:600px){.sky-star:nth-child(n+19),.sakura-petal:nth-of-type(n+7){display:none}.sky-motion-toggle{right:10px;bottom:10px;font-size:.75rem}.sakura-sky::before{animation:none}}
 @media(prefers-reduced-motion:reduce){.sakura-sky *,.sakura-sky::before{animation:none!important}.sakura-petal{display:none}.sky-motion-toggle{display:none}}
 
@@ -234,3 +234,24 @@ body:has(.ambient-panel){padding-bottom:180px}
 .sky-paused .sakura-sky::after,.sky-hidden .sakura-sky::after{animation-play-state:paused}
 @media(max-width:600px){.sakura-sky::after{width:200%;left:-50%;height:48%;top:24%;animation-duration:60s}}
 @media(prefers-reduced-motion:reduce){.sakura-sky::after{animation:none;opacity:.6}}
+
+/* A translucent aurora above the Milky Way; petals remain a quiet accent. */
+.sakura-sky::before{
+  inset:-20% -15%;
+  background:
+    radial-gradient(ellipse at 20% 38%,#e9afd624,transparent 38%),
+    radial-gradient(ellipse at 72% 66%,#b6b0f729,transparent 42%),
+    linear-gradient(112deg,transparent 20%,#efb3de0a 31%,#d9a6ef20 36%,transparent 42%,transparent 54%,#b1d5df12 59%,#d2b8f21c 64%,transparent 71%);
+  transform-origin:50% 35%;
+  animation:aurora-flow 32s ease-in-out infinite alternate;
+}
+@keyframes aurora-flow{
+  from{transform:translate3d(-3%,-2%,0) skewX(-7deg) scale(1);opacity:.55}
+  to{transform:translate3d(4%,3%,0) skewX(5deg) scale(1.08);opacity:.85}
+}
+@keyframes sakura-twinkle{
+  from{opacity:.18;transform:translate3d(-3px,0,0) scale(.8)}
+  to{opacity:.72;transform:translate3d(5px,5px,0) scale(1.1)}
+}
+@media(max-width:600px){.sakura-petal:nth-of-type(n+5){display:none}.sakura-sky::before{animation-duration:45s}}
+@media(prefers-reduced-motion:reduce){.sakura-sky::before{animation:none}}

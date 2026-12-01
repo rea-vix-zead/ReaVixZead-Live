@@ -47,7 +47,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     star.style.cssText = `--x:${(i * 47 + 7) % 100}%;--y:${(i * 31 + 5) % 100}%;--size:${i % 3 + 1}px;--duration:${4 + i % 6}s;--delay:-${i % 9}s`;
     stars.append(star);
   }
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 10; i++) {
     const petal = document.createElement('span');
     petal.className = 'sakura-petal';
     petal.style.cssText = `--x:${(i * 37 + 3) % 100}%;--size:${9 + i % 6}px;--duration:${18 + i % 9}s;--delay:-${i * 3.7}s`;
@@ -82,14 +82,14 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   const sound = document.createElement('button');
   sound.type = 'button';
   sound.className = 'ambient-sound-toggle';
-  sound.textContent = '細雨星河環境音：待啟動';
+  sound.textContent = '星河微雨環境音：待啟動';
   sound.setAttribute('aria-pressed', 'false');
   const label = document.createElement('label');
   label.className = 'ambient-volume';
   label.textContent = '音量';
   const volume = document.createElement('input');
   volume.type = 'range'; volume.min = '0'; volume.max = '100'; volume.value = '30';
-  volume.setAttribute('aria-label', '細雨星河環境音音量');
+  volume.setAttribute('aria-label', '星河微雨環境音音量');
   label.append(volume);
   panel.append(sound, label);
   document.body.append(panel);
@@ -97,7 +97,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
   try { enabled = localStorage.getItem('rvz-ambient-enabled') !== 'false'; volume.value = localStorage.getItem('rvz-ambient-volume') || '30'; } catch {}
   function updateLabel() {
     const playing = enabled && context?.state === 'running';
-    sound.textContent = playing ? '細雨星河環境音：開啟' : enabled ? '細雨星河環境音：待啟動' : '細雨星河環境音：關閉';
+    sound.textContent = playing ? '星河微雨環境音：開啟' : enabled ? '星河微雨環境音：待啟動' : '星河微雨環境音：關閉';
     sound.setAttribute('aria-pressed', String(playing));
   }
   function makeAudio() {
@@ -124,13 +124,13 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
       source.start(0, Math.random() * 8);
     }
     // A soft rain bed, with a darker wind layer underneath.
-    noiseLayer(320, 1900, .40, -.15);
-    noiseLayer(90, 700, .28, .15);
+    noiseLayer(320, 1500, .26, -.15);
+    noiseLayer(90, 700, .16, .15);
     // Tiny, scattered water droplets. Envelopes avoid hard clicks.
     const drops = context.createBuffer(2, context.sampleRate * 24, context.sampleRate);
     for (let channel = 0; channel < 2; channel++) {
       const data = drops.getChannelData(channel);
-      for (let t = .1; t < 24; t += .35 + Math.random() * .8) {
+      for (let t = .1; t < 24; t += .7 + Math.random() * 1.4) {
         const length = Math.floor(context.sampleRate * (.07 + Math.random() * .1));
         const offset = Math.floor(t * context.sampleRate);
         const level = .025 + Math.random() * .035;
@@ -151,7 +151,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
     space.connect(gain); space.connect(echo); echo.connect(echoFilter); echoFilter.connect(feedback); feedback.connect(echo); echoFilter.connect(gain);
     [130.81, 196, 261.63, 392].forEach((frequency, index) => {
       const tone = context.createOscillator(); tone.type = 'sine'; tone.frequency.value = frequency;
-      const level = context.createGain(); level.gain.value = .018;
+      const level = context.createGain(); level.gain.value = .028;
       const pan = context.createStereoPanner(); pan.pan.value = (index - 1.5) / 2;
       const drift = context.createOscillator(); drift.frequency.value = .035 + index * .009;
       const depth = context.createGain(); depth.gain.value = .007;
@@ -171,7 +171,7 @@ document.querySelector('[data-copy-email]')?.addEventListener('click', async eve
         for (let j = 0; j < context.sampleRate * 2.5; j++) {
           const t = j / context.sampleRate;
           const envelope = Math.min(1, t / .18) * Math.exp(-2.4 * t);
-          data[(offset + j) % data.length] += Math.sin(2 * Math.PI * frequency * t) * envelope * .035 * panLevel;
+          data[(offset + j) % data.length] += Math.sin(2 * Math.PI * frequency * t) * envelope * .025 * panLevel;
         }
       }
     }
