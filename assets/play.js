@@ -108,10 +108,11 @@
   if (dayNote?.day === taiwanDay()) showNote();
 
   // Editable choices are rendered only as text; they never become HTML.
-  const initialChoices = ['特戰英豪', '和朋友合作一場', '探索一款新遊戲', '今天輕鬆聊聊'];
-  const validateChoices = list => Array.isArray(list) && list.length >= 2 && list.length <= 12 && list.every(s => typeof s === 'string' && s.trim() && [...s].length <= 24);
+  const initialChoices = ["英雄聯盟", "特戰英豪", "APEX 英雄", "聯盟戰棋", "鬥陣特攻 2", "Minecraft", "星露谷物語", "恐鬼症", "和朋友合作一場", "探索一款新遊戲", "今天輕鬆聊聊", "喝水休息 5 分鐘", "伸展肩頸 3 分鐘", "到窗邊看看遠方", "散步放鬆 10 分鐘", "學一句實用英文", "讀書充電 10 分鐘", "練習剪輯一小段", "回顧今天的小進步", "整理明天一件小目標"];
+  const legacyChoices = ['特戰英豪', '和朋友合作一場', '探索一款新遊戲', '今天輕鬆聊聊'];
+  const validateChoices = list => Array.isArray(list) && list.length >= 2 && list.length <= 24 && list.every(s => typeof s === 'string' && s.trim() && [...s].length <= 24);
   let choices = get('rvz-wheel-options', initialChoices);
-  if (!validateChoices(choices)) choices = [...initialChoices];
+  if (!validateChoices(choices) || JSON.stringify(choices) === JSON.stringify(legacyChoices)) choices = [...initialChoices];
   let spinning = false, rotation = 0;
   const colors = ['#9e648d', '#796baf', '#b5779b', '#655c92', '#ad759e', '#8378b5'];
   function drawWheel() {
@@ -121,6 +122,9 @@
     choices.forEach((_, i) => {
       const label = document.createElement('span'); label.className = 'wheel-label'; label.textContent = String(i + 1);
       const angle = (i + .5) * step;
+      label.style.fontSize = choices.length > 16 ? '12px' : '14px';
+      label.style.width = label.style.height = choices.length > 16 ? '20px' : '24px';
+      label.style.margin = choices.length > 16 ? '-10px' : '-12px';
       label.style.transform = 'rotate(' + angle + 'deg) translateY(-88px) rotate(' + (-angle) + 'deg)';
       $('wheel-disc').append(label);
     });
@@ -133,21 +137,27 @@
   $('wheel-save').addEventListener('click', () => {
     if (spinning) return;
     const next = $('wheel-options').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    if (!validateChoices(next)) { $('wheel-options-status').textContent = '請填入 2～12 個選項，每個最多 24 字。'; return; }
+    if (!validateChoices(next)) { $('wheel-options-status').textContent = '請填入 2～24 個選項，每個最多 24 字。'; return; }
     choices = next; put('rvz-wheel-options', choices); drawWheel();
     $('wheel-options-status').textContent = '清單已套用，只留在這個瀏覽器。';
     $('wheel-result').textContent = '新的清單準備好了，再轉一次吧。';
   });
+  $('wheel-reset').addEventListener('click', () => {
+    if (spinning) return;
+    choices = [...initialChoices]; put('rvz-wheel-options', choices); drawWheel();
+    $('wheel-options-status').textContent = '已恢復 20 個遊戲、休息與成長選項。';
+    $('wheel-result').textContent = '想玩、想休息，或想進步，都可以轉一下。';
+  });
   $('wheel-button').addEventListener('click', () => {
     if (spinning) return;
-    spinning = true; $('wheel-button').disabled = true; $('wheel-save').disabled = true;
+    spinning = true; $('wheel-button').disabled = true; $('wheel-save').disabled = true; $('wheel-reset').disabled = true;
     const index = pick(choices.length);
     const target = (360 - (index + .5) * 360 / choices.length + 360) % 360;
     rotation += 1800 + ((target - rotation % 360 + 360) % 360);
     $('wheel-disc').style.transform = 'rotate(' + rotation + 'deg)';
     $('wheel-result').textContent = '星河正在幫你挑選……';
     const finish = () => {
-      spinning = false; $('wheel-button').disabled = false; $('wheel-save').disabled = false;
+      spinning = false; $('wheel-button').disabled = false; $('wheel-save').disabled = false; $('wheel-reset').disabled = false;
       $('wheel-result').textContent = '這次選到：' + choices[index];
     };
     setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 2700);
@@ -291,4 +301,6 @@
   });
   renderCard();
 })();
+
+
 
