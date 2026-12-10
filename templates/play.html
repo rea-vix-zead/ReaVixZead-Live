@@ -36,10 +36,17 @@ Minecraft
 <section class="universe-card" id="share-card" aria-labelledby="share-title"><p class="eyebrow">TAKE A PIECE OF THE SKY</p><h2 id="share-title">帶走一張星河小卡</h2><p>選一句想說的話，做成帶有杰德角色與官網網址的小卡。下載後可以自己分享給朋友。</p><label class="toy-field" for="share-message">小卡上的一句話<input id="share-message" type="text" maxlength="32" value="來杰德的直播小宇宙坐坐吧。"></label><canvas id="share-canvas" width="1200" height="630" role="img" aria-label="杰德星河分享小卡預覽"></canvas><div class="toy-actions"><button class="button" type="button" id="share-generate">產生小卡</button><a class="button button-secondary" id="share-download" download="雷貝斯杰德-星河小卡.png" hidden>下載 PNG 小卡</a><button class="button button-secondary" type="button" id="share-copy">複製官網網址</button></div><p class="toy-note" id="share-status" role="status">圖片會在這裡預覽，產生後就能下載。</p></section>
 </div>
 <section class="section container" id="starboard" aria-labelledby="starboard-title"><div class="universe-card">
- <p class="eyebrow">LEAVE A LITTLE STARLIGHT</p><h2 id="starboard-title">星河留言板</h2><p>留一句問候，讓杰德有空時慢慢讀。留言先審核後公開，也會在這裡留下回覆。</p>
+ <p class="eyebrow">LEAVE A LITTLE STARLIGHT</p><h2 id="starboard-title">星河留言板</h2><p>大家都能閱讀。加入「你家狗的狗窩」後，用 Discord 登入就可以留言和檢舉。</p>
  <div class="starboard-layout">
   <div><h3>大家留下的星光</h3><p id="starboard-list-status" class="toy-note" role="status">正在收集星光……</p><div id="starboard-list"></div><button class="button button-secondary" id="starboard-more" type="button" hidden>讀更多留言</button><button class="button button-secondary" id="starboard-refresh" type="button">重新整理留言</button></div>
-  <form id="starboard-form"><h3>留下你的問候</h3>
+  <div>
+  <div id="starboard-login-panel">
+   <h3>留下你的問候</h3>
+   <a class="button" id="starboard-login" href="https://reavixzead-starboard.workspace-533554.chatgpt.site/api/discord/login">用 Discord 登入</a>
+   <p><a class="text-link" href="https://discord.gg/UBVjfp7vX5" target="_blank" rel="noopener noreferrer">加入你家狗的狗窩</a></p>
+  </div>
+  <p class="toy-note" id="starboard-auth-status" role="status"></p>
+  <form id="starboard-form" hidden><h3>留下你的問候</h3>
    <label class="toy-field" for="starboard-nickname">暱稱<input id="starboard-nickname" name="nickname" maxlength="24" required autocomplete="nickname" placeholder="想讓杰德怎麼稱呼你？"></label>
    <fieldset class="starboard-emotes"><legend>選一個渡鴉表情</legend>
     <label><input type="radio" name="emote" value="watch" checked><img src="assets/raven-watch.png" width="64" height="64" alt=""><span>看戲</span></label>
@@ -49,9 +56,12 @@ Minecraft
    </fieldset>
    <label class="toy-field" for="starboard-message">想說的話<textarea id="starboard-message" name="message" rows="5" maxlength="500" required placeholder="留下想對杰德說的話，最多 500 字。"></textarea></label>
    <div class="starboard-honeypot" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
-   <p class="toy-note">審核通過後會公開暱稱、表情與留言，請不要填寫電話、住址或其他私人資料。</p>
-   <button class="button" id="starboard-submit" type="submit">送出，等待審核</button><p class="toy-note" id="starboard-submit-status" role="status"></p>
+   <p class="toy-note">通過自動檢查後，暱稱、表情和留言會公開。請避開電話、住址和其他私人資料。</p>
+   <button class="button" id="starboard-submit" type="submit">送出留言</button>
+   <button class="button button-secondary" id="starboard-logout" type="button">登出留言板</button>
+   <p class="toy-note" id="starboard-submit-status" role="status"></p>
   </form>
+  </div>
  </div>
  <p class="toy-note"><a class="text-link" href="https://reavixzead-starboard.workspace-533554.chatgpt.site/manage" target="_blank" rel="noopener noreferrer">杰德的留言管理入口</a></p>
 </div></section>
@@ -69,7 +79,7 @@ Minecraft
   </button>
   <span class="site-music-track" id="site-music-track">石溪搖籃曲 · Tako</span>
 </div>
-<script src="assets/music.js?v=volume-20261202" defer></script><script src="assets/play.js?v=choices-20261203" defer></script><script src="assets/community.js?v=starboard-20261202" defer></script></body></html>
+<script src="assets/music.js?v=volume-20261202" defer></script><script src="assets/play.js?v=choices-20261203" defer></script><script src="assets/community.js?v=discord-starboard-20261211" defer></script></body></html>
 
 
 

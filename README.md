@@ -48,8 +48,8 @@ Facebook 使用官方 Page Plugin timeline，內容更新、顯示順序與延�
 
 - 留言板及統計前端：`assets/community.js`、`assets/community.css`。星河小語共 60 句。
 - 服務：https://reavixzead-starboard.workspace-533554.chatgpt.site
-- 管理：https://reavixzead-starboard.workspace-533554.chatgpt.site/manage ，使用擁有者的 ChatGPT 帳號登入；可審核、回覆、移至回收區，還原後重新等待審核。
-- 留言送出後先保存為待審核，公開介面只回傳已核准留言。暱稱、選擇的表情、留言與回覆會在審核通過後公開。
+- 管理：https://reavixzead-starboard.workspace-533554.chatgpt.site/manage 。使用擁有者的 ChatGPT 帳號登入可查看檢舉、回覆或隱藏留言，舊待審核留言仍可在管理頁查看。
+- 所有人可查看公開留言。「你家狗的狗窩」成員以 Discord 登入後可留言及檢舉。後端在送出時重新確認成員資格，通過內容與頻率檢查的留言直接公開。公開清單顯示暱稱、表情、留言、時間與管理員回覆。
 - 每日訪客依台灣日期與瀏覽器匿名識別估算，同一瀏覽器每日計一次；不是精確的人數，無痕、清除資料或跨裝置可能另計。伺服器只保存每日加密雜湊，識別資料保留 31 天；不保存原始 IP。
 - QR 圖為 `assets/website-qr.svg` 與 `.png`，僅編碼公開官網首頁網址。
 - 管理身分與服務端密鑰由後端環境設定，不能放進此公開儲存庫。
