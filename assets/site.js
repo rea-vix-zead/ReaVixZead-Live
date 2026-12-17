@@ -301,3 +301,32 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.append(toggle, details); render();
   }
 });
+
+// Place both independent mixers in a single dismissible header popover.
+// Browsers without the Popover API keep the original inline controls.
+document.addEventListener('DOMContentLoaded', () => {
+  const header = document.querySelector('.header-inner');
+  const panels = document.querySelectorAll('.ambient-panel, .site-music');
+  if (!header || !panels.length || !('showPopover' in HTMLElement.prototype)) return;
+  const mixer = document.createElement('div');
+  mixer.id = 'sound-mixer';
+  mixer.setAttribute('popover', 'auto');
+  mixer.setAttribute('role', 'group');
+  mixer.setAttribute('aria-label', '音樂與星空設定');
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'sound-switch';
+  trigger.setAttribute('popovertarget', mixer.id);
+  trigger.setAttribute('aria-label', '音效與星空設定');
+  trigger.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>音效';
+  trigger.addEventListener('click', () => { if (nav && menuButton) closeMenu(); });
+  function placeTrigger() {
+    if (menuButton && compact.matches) header.insertBefore(trigger, menuButton);
+    else header.append(trigger);
+  }
+  const compact = matchMedia('(max-width:800px)');
+  placeTrigger();
+  compact.addEventListener('change', placeTrigger);
+  document.body.append(mixer);
+  panels.forEach(panel => mixer.append(panel));
+});

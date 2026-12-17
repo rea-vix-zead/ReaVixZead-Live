@@ -47,7 +47,7 @@
   document.getElementById('starboard').scrollIntoView();
   const params=new URLSearchParams(hash);
   if(params.has('starboard-error')){
-   showSession('',params.get('starboard-error')==='membership'?'只有「你家狗的狗窩」成員可以留言，加入後再試一次。':'Discord 登入尚未完成，請再試一次。');
+   showSession('',params.get('starboard-error')==='membership'?'只有「狗窩小鎮｜Doghouse Town」成員可以留言，加入後再試一次。':'Discord 登入尚未完成，請再試一次。');
    return;
   }
   authStatus.textContent='正在確認 Discord 登入……';
