@@ -18,7 +18,7 @@
       bytes = 0;
       try {
         fetch(endpoint, {method:'POST', mode:'no-cors', credentials:'omit',
-          referrerPolicy:'no-referrer', keepalive:true, redirect:'manual',
+          referrerPolicy:'no-referrer', keepalive:true, redirect:'follow',
           body:site + ':' + amount}).catch(() => {});
       } catch {}
     }
